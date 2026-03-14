@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "warden-security": {
+      "command": "python",
+      "args": [
+        "-m",
+        "mcp_server.server"
+      ],
+      "env": {
+        "WARDEN_BASE_URL": "http://127.0.0.1:8000"
+      }
+    }
+  }
+}

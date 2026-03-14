@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Warden Security Command Center</title>
+    <link rel="stylesheet" href="/assets/dashboard.css" />
+  </head>
+  <body>
+    <canvas id="particles" class="particles-canvas"></canvas>
+    <div class="bg-layer"></div>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">🛡️ WARDEN • RUNTIME FIREWALL</p>
+        <h1>Security Command Center</h1>
+        <p class="subtitle">Zero-Trust AI Protection Layer</p>
+      </div>
+      <div class="actions">
+        <button id="themeToggleBtn" title="Toggle theme">🌓 Theme</button>
+        <label class="toggle-switch">
+          <input type="checkbox" id="autoRefreshToggle" />
+          <span class="slider"></span>
+          <span class="label-text">Auto-refresh</span>
+        </label>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="panel controls">
+        <h2>Session Controls</h2>
+        <div class="form-row">
+          <label for="sessionSelector">Active Sessions</label>
+          <select id="sessionSelector">
+            <option value="">-- Select Session --</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="sessionIdInput">Or Paste Session ID</label>
+          <input id="sessionIdInput" type="text" placeholder="Paste session UUID" />
+        </div>
+        <div class="form-row">
+          <label for="seedSessionsInput">Quick Seed Sessions</label>
+          <input id="seedSessionsInput" type="number" min="1" max="50" value="5" />
+        </div>
+        <div class="button-row">
+          <button id="loadTelemetryBtn">📊 Load Telemetry</button>
+          <button id="seedDemoBtn">🎲 Seed Demo</button>
+          <button id="refreshSessionsBtn">🔄 Refresh Sessions</button>
+        </div>
+        <p class="hint">💡 Tip: run <code>pip install -e .</code> then <code>python scripts/mock_data.py</code></p>
+      </section>
+
+      <section class="panel metrics">
+        <h2>Live Metrics <span class="pulse-indicator" id="pulseIndicator"></span></h2>
+        <div class="cards">
+          <article>
+            <span>Total Alerts</span>
+            <strong id="metricAlerts">0</strong>
+          </article>
+          <article>
+            <span>Critical Alerts</span>
+            <strong id="metricCritical">0</strong>
+          </article>
+          <article>
+            <span>Registered Tools</span>
+            <strong id="metricTools">0</strong>
+          </article>
+          <article>
+            <span>Ledger Entries</span>
+            <strong id="metricLedger">0</strong>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel chart-panel">
+        <h2>Ledger Event Mix</h2>
+        <canvas id="ledgerChart" width="640" height="280"></canvas>
+      </section>
+
+      <section class="panel table-panel">
+        <h2>Alerts <button class="export-btn" id="exportAlertsBtn">📥 Export</button></h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Severity</th>
+                <th>Event</th>
+                <th>Session</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="alertsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel table-panel">
+        <h2>Ledger Timeline <button class="export-btn" id="exportLedgerBtn">📥 Export</button></h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Seq</th>
+                <th>Type</th>
+                <th>Verdict</th>
+                <th>Source</th>
+                <th>Timestamp</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel logs">
+        <h2>Live Event Stream
+          <div class="stream-controls">
+            <button id="connectWsBtn" class="stream-btn">▶️ Connect</button>
+            <button id="pauseWsBtn" class="stream-btn" disabled>⏸️ Pause</button>
+            <button id="disconnectWsBtn" class="stream-btn" disabled>⏹️ Stop</button>
+            <button id="clearLogBtn" class="stream-btn">🗑️ Clear</button>
+          </div>
+        </h2>
+        <ul id="streamLog"></ul>
+      </section>
+    </main>
+
+    <script type="module" src="/assets/dashboard.js"></script>
+  </body>
+</html>

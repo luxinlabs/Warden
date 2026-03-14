@@ -1,0 +1,94 @@
+# Warden MCP Server - Local URL Configuration
+
+## MCP Server Local URL
+
+The Warden MCP server runs locally and communicates with ChatGPT Desktop via stdio (standard input/output), not HTTP.
+
+### Configuration for ChatGPT Desktop App
+
+**Location:** `~/Library/Application Support/ChatGPT/mcp_config.json` (macOS)
+
+**MCP Server Configuration:**
+```json
+{
+  "mcpServers": {
+    "warden-security": {
+      "command": "python",
+      "args": ["-m", "mcp_server.server"],
+      "env": {
+        "WARDEN_BASE_URL": "http://127.0.0.1:8000"
+      },
+      "cwd": "/Users/luxin/CascadeProjects/warden"
+    }
+  }
+}
+```
+
+### Important URLs
+
+1. **Warden API Server (Required):**
+   - URL: `http://127.0.0.1:8000`
+   - Start: `uvicorn warden_api.main:app --reload`
+   - This is the backend that the MCP server connects to
+
+2. **Warden Dashboard:**
+   - URL: `http://127.0.0.1:8000/dashboard`
+   - Access in browser for monitoring
+
+3. **MCP Server:**
+   - Protocol: stdio (not HTTP)
+   - Runs as subprocess of ChatGPT Desktop
+   - No direct URL access
+
+### Testing MCP Server Locally
+
+You can test the MCP server directly:
+
+```bash
+# Navigate to project directory
+cd /Users/luxin/CascadeProjects/warden
+
+# Run MCP server (it will wait for stdio input)
+python -m mcp_server.server
+
+# Or test with MCP inspector
+npx @modelcontextprotocol/inspector python -m mcp_server.server
+```
+
+### Environment Variables
+
+The MCP server uses these environment variables:
+
+- `WARDEN_BASE_URL`: URL of Warden API server (default: http://127.0.0.1:8000)
+
+### Network Diagram
+
+```
+ChatGPT Desktop App
+        ↓ (stdio)
+   MCP Server (local process)
+        ↓ (HTTP)
+   Warden API (http://127.0.0.1:8000)
+        ↓
+   SQLite Database (./warden.db)
+```
+
+### Quick Start
+
+1. Start Warden API:
+   ```bash
+   uvicorn warden_api.main:app --reload
+   ```
+
+2. Configure ChatGPT with the JSON above
+
+3. Restart ChatGPT Desktop App
+
+4. MCP server will auto-start when ChatGPT needs it
+
+### Troubleshooting
+
+If MCP server can't connect to Warden API:
+- Verify API is running: `curl http://127.0.0.1:8000/v1/alerts`
+- Check WARDEN_BASE_URL in mcp_config.json
+- Review ChatGPT logs: `~/Library/Logs/ChatGPT/`

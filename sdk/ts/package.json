@@ -1,0 +1,10 @@
+{
+  "name": "@warden-ai/sdk",
+  "version": "0.1.0",
+  "description": "Warden TypeScript SDK",
+  "type": "module",
+  "main": "index.ts",
+  "scripts": {
+    "test": "echo \"No tests yet\""
+  }
+}

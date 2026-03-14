@@ -1,8 +1,17 @@
 # Warden MCP Server - Local URL Configuration
 
-## MCP Server Local URL
+## MCP Server Options
 
-The Warden MCP server runs locally and communicates with ChatGPT Desktop via stdio (standard input/output), not HTTP.
+Warden provides TWO MCP server implementations:
+
+1. **Python (stdio)** - For ChatGPT Desktop App integration
+2. **Node.js (HTTP)** - For web clients and custom integrations
+
+---
+
+## Option 1: Python MCP Server (stdio)
+
+The Python MCP server communicates with ChatGPT Desktop via stdio (standard input/output).
 
 ### Configuration for ChatGPT Desktop App
 
@@ -86,9 +95,135 @@ ChatGPT Desktop App
 
 4. MCP server will auto-start when ChatGPT needs it
 
-### Troubleshooting
+### Troubleshooting (Python/stdio)
 
 If MCP server can't connect to Warden API:
 - Verify API is running: `curl http://127.0.0.1:8000/v1/alerts`
 - Check WARDEN_BASE_URL in mcp_config.json
 - Review ChatGPT logs: `~/Library/Logs/ChatGPT/`
+
+---
+
+## Option 2: Node.js MCP Server (HTTP)
+
+The Node.js MCP server exposes an HTTP endpoint for web clients and custom integrations.
+
+### Installation
+
+```bash
+cd mcp_server
+npm install
+```
+
+### Start HTTP Server
+
+```bash
+# Default port 3000
+npm run start:http
+
+# Custom port
+MCP_PORT=8080 npm run start:http
+
+# Development mode with auto-reload
+npm run dev
+```
+
+### MCP Server URL
+
+Once running, your MCP server is available at:
+
+**URL:** `http://localhost:3000/mcp`
+
+**Health Check:** `http://localhost:3000/health`
+
+### Configuration
+
+Environment variables:
+- `WARDEN_BASE_URL`: Warden API URL (default: http://127.0.0.1:8000)
+- `MCP_PORT`: HTTP server port (default: 3000)
+
+Example:
+```bash
+WARDEN_BASE_URL=http://127.0.0.1:8000 MCP_PORT=3000 npm run start:http
+```
+
+### Testing HTTP Server
+
+```bash
+# Health check
+curl http://localhost:3000/health
+
+# Create session
+curl -X POST http://localhost:3000/mcp \
+  -H "Content-Type: application/json" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "tools/call",
+    "params": {
+      "name": "warden_create_session",
+      "arguments": {
+        "agent_id": "test-agent",
+        "policy": "BALANCED",
+        "goal": "Testing Warden"
+      }
+    }
+  }'
+```
+
+### Network Diagram (HTTP Mode)
+
+```
+Web Client / Custom App
+        ↓ (HTTP POST)
+   MCP Server (http://localhost:3000/mcp)
+        ↓ (HTTP)
+   Warden API (http://127.0.0.1:8000)
+        ↓
+   SQLite Database (./warden.db)
+```
+
+### Use Cases for HTTP Mode
+
+1. **Web Applications**: Integrate Warden security into web apps
+2. **Custom Clients**: Build your own MCP client
+3. **Testing**: Easier to test with curl/Postman
+4. **Multi-language**: Any language can call HTTP endpoints
+5. **Debugging**: Inspect requests/responses easily
+
+### Troubleshooting (Node.js/HTTP)
+
+**Server won't start:**
+- Check if port 3000 is available: `lsof -i :3000`
+- Install dependencies: `npm install`
+- Check Node.js version: `node --version` (requires >=18.0.0)
+
+**Can't connect to Warden API:**
+- Verify Warden API is running: `curl http://127.0.0.1:8000/v1/alerts`
+- Check WARDEN_BASE_URL environment variable
+- Review server logs in terminal
+
+**CORS errors (web clients):**
+- Add CORS middleware to server.js if needed
+- Or use a proxy for development
+
+---
+
+## Comparison: stdio vs HTTP
+
+| Feature | Python (stdio) | Node.js (HTTP) |
+|---------|---------------|----------------|
+| **Use Case** | ChatGPT Desktop | Web apps, custom clients |
+| **Protocol** | stdio | HTTP/JSON-RPC |
+| **URL** | N/A (subprocess) | http://localhost:3000/mcp |
+| **Setup** | ChatGPT config | npm install + npm start |
+| **Testing** | MCP inspector | curl/Postman |
+| **Performance** | Lower latency | Network overhead |
+| **Debugging** | Harder | Easier |
+
+---
+
+## Recommended Setup
+
+**For ChatGPT Desktop:** Use Python stdio server
+**For everything else:** Use Node.js HTTP server
